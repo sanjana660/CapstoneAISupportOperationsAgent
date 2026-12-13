@@ -1,1 +1,0 @@
-"""TrustDesk application package."""
