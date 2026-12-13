@@ -24,6 +24,14 @@ class ToolActionInput(BaseModel):
     payload: dict[str, Any]
 
 
+class TicketCreateRequest(BaseModel):
+    customer_id: str = Field(min_length=1, max_length=120)
+    order_id: str | None = Field(default=None, max_length=120)
+    channel: str = Field(min_length=1, max_length=40)
+    subject: str = Field(min_length=1, max_length=240)
+    body: str = Field(min_length=1, max_length=10000)
+
+
 class ApprovalInput(BaseModel):
     reviewer_id: str = Field(min_length=1, max_length=120)
     decision: Literal["approved", "rejected"]

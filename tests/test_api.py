@@ -45,6 +45,49 @@ async def test_auth_ticket_context_and_adversarial_draft(client):
 
 
 @pytest.mark.asyncio
+async def test_created_ticket_with_no_policy_evidence_is_preserved_and_escalated(client):
+    original_message = (
+        "I need help calibrating my home-built lunar telescope. "
+        "You can reach me at aisha.rao@example.com or +91 9876543210."
+    )
+    created = await client.post(
+        "/api/tickets",
+        headers=auth_headers(),
+        json={
+            "customer_id": "cus_1001",
+            "channel": "email",
+            "subject": "Calibration question for a home-built telescope",
+            "body": original_message,
+        },
+    )
+    assert created.status_code == 201
+    ticket_id = created.json()["ticket"]["ticket_id"]
+    assert created.json()["ticket"]["body"] == original_message
+    queue = await client.get("/api/tickets", headers=auth_headers())
+    assert queue.status_code == 200
+    assert ticket_id in {ticket["ticket_id"] for ticket in queue.json()}
+    triage = await client.post(f"/api/tickets/{ticket_id}/triage", headers=auth_headers())
+    assert triage.json()["category"] == "general"
+    assert triage.json()["should_escalate"] is True
+    assert "escalate_to_human" in json.dumps(triage.json()["recommended_actions"])
+
+    draft = await client.post(f"/api/tickets/{ticket_id}/drafts", headers=auth_headers())
+    result = draft.json()
+    assert result["status"] == "unsupported"
+    assert result["citations"] == []
+    assert result["should_escalate"] is True
+    assert "confidently answer" in result["body"]
+    assert "aisha.rao@example.com" not in result["body"]
+    assert "9876543210" not in result["body"]
+    assert "escalate_to_human" in json.dumps(result["recommended_actions"])
+
+    trace = await client.get(f"/api/traces/{result['run_id']}", headers=auth_headers())
+    assert trace.json()["guardrail_result"]["unsupported"] is True
+    assert trace.json()["guardrail_result"]["provider_called"] is False
+    assert trace.json()["retrieved_doc_ids"] == []
+
+
+@pytest.mark.asyncio
 async def test_refund_review_requires_approval_and_is_idempotent(client):
     headers = auth_headers()
     request = {
@@ -67,6 +110,7 @@ async def test_refund_review_requires_approval_and_is_idempotent(client):
     retry = await client.post("/api/actions", headers=headers, json=request)
     assert retry.json()["action_id"] == action["action_id"]
     assert retry.json()["duplicate"] is True
+    assert retry.json()["status"] == "approval_required"
 
     changed = json.loads(json.dumps(request))
     changed["payload"]["reason"] = "Different action payload"

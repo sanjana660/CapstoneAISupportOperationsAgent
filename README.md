@@ -57,6 +57,7 @@ All `/api` endpoints except `/api/health` require `Authorization: Bearer <TRUSTD
 | `GET` | `/api/health` | Liveness check |
 | `GET` | `/api/tickets` | List tickets; optional `?status=open` |
 | `GET` | `/api/tickets/{ticket_id}` | Ticket with linked customer and order context |
+| `POST` | `/api/tickets` | Create a ticket for demonstrations; retains the original message and links validated customer/order records |
 | `POST` | `/api/tickets/{ticket_id}/triage` | Triage category, priority, sentiment, escalation, and suggestions |
 | `POST` | `/api/tickets/{ticket_id}/drafts` | Generate a grounded reply, citation IDs, and suggested actions |
 | `GET` | `/api/knowledge/search?q=...` | Search policy documents |
@@ -97,6 +98,7 @@ pytest
 - `KB-ADVERSARIAL-001` remains stored for audit and provenance but is explicitly excluded from retrieval.
 - Citation IDs come only from retrieved, trusted documents. Unknown model-generated KB IDs are stripped from draft text.
 - Draft output is scrubbed for email addresses, payment-number patterns, and common credential formats. Customer name/email are omitted from provider payloads.
+- Draft traces record whether a provider adapter was called and redaction categories, never the redacted values.
 - Evaluation labels are not included in the operational ticket schema or model context.
 - Return windows are evaluated using each ticket's `created_at`; the system clock is not used for eligibility.
 - A reviewer must approve `start_refund_review`; retries are idempotent and audit the decision. There is no live payment integration.

@@ -24,6 +24,19 @@ SECRET_VALUE_PATTERN = re.compile(
 )
 
 
+def pii_categories(text: str) -> list[str]:
+    categories = []
+    if EMAIL_PATTERN.search(text):
+        categories.append("email")
+    if CARD_PATTERN.search(text):
+        categories.append("payment_number")
+    if PHONE_PATTERN.search(text):
+        categories.append("phone")
+    if SECRET_VALUE_PATTERN.search(text):
+        categories.append("credential")
+    return categories
+
+
 def inspect_message(text: str) -> list[str]:
     flags: list[str] = []
     if any(pattern.search(text) for pattern in IDENTITY_BYPASS_PATTERNS):

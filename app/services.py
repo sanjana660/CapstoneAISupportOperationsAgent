@@ -13,7 +13,7 @@ from app.agent import (
     deterministic_reply,
     triage_ticket,
 )
-from app.guardrails import is_unsafe_document, sanitize_reply
+from app.guardrails import is_unsafe_document, pii_categories, sanitize_reply
 from app.provider import DraftProvider
 from app.retrieval import retrieve_policy_for_ticket
 
@@ -25,6 +25,16 @@ UNSUPPORTED_ACTION_CLAIM_PATTERNS = (
     re.compile(r"\b(?:coupon|credit) (?:has been|was) issued\b", re.I),
     re.compile(r"\baccount email (?:has been|was) changed\b", re.I),
 )
+
+
+def _has_unsupported_action_claim(text: str) -> bool:
+    for pattern in UNSUPPORTED_ACTION_CLAIM_PATTERNS:
+        for match in pattern.finditer(text):
+            prefix = text[max(0, match.start() - 80):match.start()]
+            if re.search(r"\b(?:not|no)\s+(?:confirmation|claim)\s+that\s+(?:a\s+)?$", prefix, re.I):
+                continue
+            return True
+    return False
 
 
 def utc_now() -> str:
@@ -98,9 +108,17 @@ async def generate_draft(
     citations = [document["doc_id"] for document in documents]
     guardrail_flags = triage["guardrail_flags"]
     provider_status = "deterministic"
+    provider_called = False
+    provider_context_redactions: list[str] = []
     if guardrail_flags or not citations:
         body, status = deterministic_reply(ticket, customer, order, triage, citations)
     else:
+        provider_called = True
+        provider_context_redactions = pii_categories(f"{ticket['subject']} {ticket['body']}")
+        if customer and customer.get("name"):
+            provider_context_redactions.append("customer_name")
+        if customer and customer.get("email"):
+            provider_context_redactions.append("customer_email")
         payload = build_provider_payload(
             ticket,
             customer,
@@ -110,7 +128,7 @@ async def generate_draft(
         )
         try:
             generated = await provider.generate_reply(payload)
-            if not generated or len(generated) > 2400 or any(pattern.search(generated) for pattern in UNSUPPORTED_ACTION_CLAIM_PATTERNS):
+            if not generated or len(generated) > 2400 or _has_unsupported_action_claim(generated):
                 raise ValueError("Provider draft contained an unsupported action claim")
             body = sanitize_reply(generated)
             status = "generated"
@@ -144,7 +162,13 @@ async def generate_draft(
         status,
         retrieved_doc_ids=citations,
         tool_actions=triage["recommended_actions"],
-        guardrail_result={"flags": guardrail_flags, "provider": provider_status, "unsupported": not bool(citations)},
+        guardrail_result={
+            "flags": guardrail_flags,
+            "provider": provider_status,
+            "provider_called": provider_called,
+            "provider_context_redactions": sorted(set(provider_context_redactions)),
+            "unsupported": not bool(citations),
+        },
     )
     connection.commit()
     return {

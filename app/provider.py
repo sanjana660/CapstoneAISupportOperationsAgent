@@ -19,7 +19,7 @@ class DeterministicProvider:
             payload["ticket"],
             payload.get("customer"),
             payload.get("order"),
-            payload["triage"],
+            {**payload["triage"], "guardrail_flags": []},
             [document["doc_id"] for document in payload["documents"]],
         )
         return body

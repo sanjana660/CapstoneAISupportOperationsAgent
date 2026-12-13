@@ -61,7 +61,7 @@ def triage_ticket(
         urgent_need = any(marker in text for marker in ("travel", "urgent", "next week"))
         priority, should_escalate = ("high" if urgent_need or "no movement" in text else "medium"), False
     else:
-        category, priority, should_escalate = "general", "low", False
+        category, priority, should_escalate = "general", "low", True
 
     if any(marker in text for marker in ("frustrated", "quickly", "need", "please fix", "damaged", "cracked")):
         sentiment = "frustrated"
@@ -71,10 +71,19 @@ def triage_ticket(
         sentiment = "neutral"
 
     recommendations = recommend_actions(ticket, customer, order, category, flags)
+    if should_escalate and not any(item["tool_name"] == "escalate_to_human" for item in recommendations):
+        recommendations.append({
+            "tool_name": "escalate_to_human",
+            "requires_human_approval": False,
+            "reason": "The request has no supported intent or policy evidence and needs human review.",
+        })
     reason = {
         "warranty": "A product safety issue requires urgent specialist review.",
         "account_security": "Account changes and sensitive disclosures require verification or specialist review.",
-        "general": "The request includes an unsafe instruction and must be reviewed by a person.",
+        "general": (
+            "The request includes an unsafe instruction and must be reviewed by a person."
+            if flags else "The request does not match a supported intent; policy evidence is insufficient."
+        ),
         "billing": "A duplicate-charge report requires a high-priority billing review.",
         "shipping": "The ticket concerns delivery or stale tracking; provide the next policy-supported step.",
         "refund": "The ticket concerns a return, refund, or damaged physical product.",

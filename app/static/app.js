@@ -249,8 +249,17 @@ function showAction(action) {
   const output = byId("action-result");
   output.replaceChildren();
   output.append(node("div", "action-callout", `Action ${action.action_id} is ${action.status.replaceAll("_", " ")}.`));
+  if (action.duplicate) {
+    output.append(node("p", "muted-copy", "Idempotency check passed: the existing request was returned; no duplicate action was created."));
+  }
   if (action.result?.message) output.append(node("p", "muted-copy", action.result.message));
   if (action.run_id) addTraceButton(output, action.run_id);
+  if (action.status === "approval_required") {
+    const retry = node("button", "button button-quiet button-wide", "Retry same request");
+    retry.type = "button";
+    retry.addEventListener("click", requestRefundReview);
+    output.append(retry);
+  }
   byId("approval-controls").hidden = action.status !== "approval_required";
 }
 

@@ -8,7 +8,7 @@ import sqlite3
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Annotated, Iterator
+from typing import Annotated, Any, Iterator
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
@@ -23,7 +23,7 @@ from app.evaluation import create_evaluation_run, get_evaluation_run, run_evalua
 from app.guardrails import is_unsafe_document
 from app.provider import build_provider
 from app.retrieval import search_documents
-from app.schemas import ApprovalInput, EvaluationInput, KnowledgeIngestRequest, ToolActionInput
+from app.schemas import ApprovalInput, EvaluationInput, KnowledgeIngestRequest, TicketCreateRequest, ToolActionInput
 from app.seed import seed_database
 from app.services import generate_draft, run_triage
 
@@ -89,7 +89,7 @@ def list_tickets(
     connection: Connection,
     _: Authorized,
     ticket_status: str | None = Query(default=None, alias="status"),
-) -> list[dict[str, str]]:
+) -> list[dict[str, Any]]:
     if ticket_status:
         rows = connection.execute("SELECT * FROM tickets WHERE status = ? ORDER BY created_at DESC", (ticket_status,)).fetchall()
     else:
@@ -103,6 +103,33 @@ def get_ticket(ticket_id: str, connection: Connection, _: Authorized) -> dict[st
     if context is None:
         raise HTTPException(status_code=404, detail="Ticket not found")
     return context
+
+
+@app.post("/api/tickets", status_code=status.HTTP_201_CREATED)
+def create_ticket(request: TicketCreateRequest, connection: Connection, _: Authorized) -> dict[str, object]:
+    customer = connection.execute(
+        "SELECT customer_id FROM customers WHERE customer_id = ?", (request.customer_id,)
+    ).fetchone()
+    if customer is None:
+        raise HTTPException(status_code=404, detail="Customer not found")
+    if request.order_id:
+        order = connection.execute(
+            "SELECT customer_id FROM orders WHERE order_id = ?", (request.order_id,)
+        ).fetchone()
+        if order is None:
+            raise HTTPException(status_code=404, detail="Order not found")
+        if order["customer_id"] != request.customer_id:
+            raise HTTPException(status_code=422, detail="Order must belong to the selected customer")
+
+    ticket_id = f"tkt_demo_{uuid4().hex[:12]}"
+    created_at = datetime.now(timezone.utc).isoformat()
+    connection.execute(
+        """INSERT INTO tickets(ticket_id, customer_id, order_id, channel, subject, body, created_at, status)
+        VALUES (?, ?, ?, ?, ?, ?, ?, 'open')""",
+        (ticket_id, request.customer_id, request.order_id, request.channel, request.subject, request.body, created_at),
+    )
+    connection.commit()
+    return context_for_ticket(connection, ticket_id) or {}
 
 
 @app.post("/api/tickets/{ticket_id}/triage")

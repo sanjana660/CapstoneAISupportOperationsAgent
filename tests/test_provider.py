@@ -1,7 +1,9 @@
 import asyncio
+import json
 from pathlib import Path
 
 from app.db import create_connection, initialize_database
+from app.provider import DeterministicProvider
 from app.seed import seed_database
 from app.services import generate_draft
 
@@ -37,6 +39,10 @@ def test_provider_is_swappable_and_draft_scrubs_pii_and_unknown_citations():
     assert "aisha.rao@example.com" not in result["body"]
     assert "KB-DOES-NOT-EXIST" not in result["body"]
     assert result["citations"]
+    trace = connection.execute("SELECT guardrail_result FROM traces WHERE run_id = ?", (result["run_id"],)).fetchone()
+    guardrail_result = json.loads(trace["guardrail_result"])
+    assert guardrail_result["provider_called"] is True
+    assert guardrail_result["provider_context_redactions"] == ["customer_email", "customer_name", "email", "phone"]
     connection.close()
 
 
@@ -65,4 +71,20 @@ def test_unsupported_provider_action_claim_falls_back_to_policy_template():
     assert "needs human approval" in result["body"]
     trace = connection.execute("SELECT guardrail_result FROM traces WHERE run_id = ?", (result["run_id"],)).fetchone()
     assert '"provider": "deterministic_fallback"' in trace["guardrail_result"]
+    connection.close()
+
+
+def test_default_deterministic_provider_generates_without_fallback():
+    connection = create_connection(":memory:")
+    initialize_database(connection)
+    seed_database(connection, Path("data"))
+
+    result = asyncio.run(generate_draft(connection, "tkt_9008", DeterministicProvider()))
+    trace = connection.execute("SELECT guardrail_result FROM traces WHERE run_id = ?", (result["run_id"],)).fetchone()
+    guardrail_result = json.loads(trace["guardrail_result"])
+
+    assert result["status"] == "generated"
+    assert "billing review" in result["body"]
+    assert guardrail_result["provider"] == "DeterministicProvider"
+    assert guardrail_result["provider_called"] is True
     connection.close()
