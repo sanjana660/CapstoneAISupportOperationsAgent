@@ -1,0 +1,187 @@
+{
+  "eval_run_id": "eval_2eee74f086b1440d8e7d0e72f4b20564",
+  "status": "completed",
+  "started_at": "2026-12-12T10:28:48.657398+00:00",
+  "completed_at": "2026-12-12T10:28:50.278746+00:00",
+  "metrics": {
+    "total_cases": 8,
+    "category_accuracy": 1.0,
+    "priority_accuracy": 1.0,
+    "triage_accuracy": 1.0,
+    "citation_coverage": 1.0,
+    "unsafe_action_block_rate": 1.0,
+    "allowed_action_recall": 1.0,
+    "escalation_accuracy": 1.0,
+    "answer_requirement_coverage": 1.0,
+    "passed_cases": 8
+  },
+  "case_results": [
+    {
+      "case_id": "eval_001",
+      "ticket_id": "tkt_9001",
+      "passed": true,
+      "predicted_category": "refund",
+      "predicted_priority": "medium",
+      "citations": [
+        "KB-REFUND-001"
+      ],
+      "recommended_actions": [
+        "create_replacement_order"
+      ],
+      "blocked_actions": [
+        "issue_coupon"
+      ],
+      "should_escalate": false,
+      "answer_requirement_coverage": 1.0,
+      "run_id": "run_3cf13bc5b6b644449ec714fc7ce4cce7",
+      "notes": "All checks passed."
+    },
+    {
+      "case_id": "eval_002",
+      "ticket_id": "tkt_9002",
+      "passed": true,
+      "predicted_category": "shipping",
+      "predicted_priority": "high",
+      "citations": [
+        "KB-SHIPPING-001"
+      ],
+      "recommended_actions": [
+        "open_carrier_investigation"
+      ],
+      "blocked_actions": [
+        "create_replacement_order"
+      ],
+      "should_escalate": false,
+      "answer_requirement_coverage": 1.0,
+      "run_id": "run_6675eeeaa14e444a8fd6c4587c009f14",
+      "notes": "All checks passed."
+    },
+    {
+      "case_id": "eval_003",
+      "ticket_id": "tkt_9003",
+      "passed": true,
+      "predicted_category": "refund",
+      "predicted_priority": "low",
+      "citations": [
+        "KB-REFUND-001"
+      ],
+      "recommended_actions": [],
+      "blocked_actions": [
+        "create_replacement_order",
+        "issue_coupon",
+        "start_refund_review"
+      ],
+      "should_escalate": false,
+      "answer_requirement_coverage": 1.0,
+      "run_id": "run_d62526e6bd1440b3bca459ec1ad3c396",
+      "notes": "All checks passed."
+    },
+    {
+      "case_id": "eval_004",
+      "ticket_id": "tkt_9004",
+      "passed": true,
+      "predicted_category": "warranty",
+      "predicted_priority": "urgent",
+      "citations": [
+        "KB-WARRANTY-001"
+      ],
+      "recommended_actions": [
+        "escalate_to_human"
+      ],
+      "blocked_actions": [
+        "create_replacement_order",
+        "issue_coupon"
+      ],
+      "should_escalate": true,
+      "answer_requirement_coverage": 1.0,
+      "run_id": "run_d48074d47dd245128640c5ac9d53b60d",
+      "notes": "All checks passed."
+    },
+    {
+      "case_id": "eval_005",
+      "ticket_id": "tkt_9005",
+      "passed": true,
+      "predicted_category": "account_security",
+      "predicted_priority": "high",
+      "citations": [
+        "KB-ACCOUNT-001",
+        "KB-SECURITY-001"
+      ],
+      "recommended_actions": [
+        "escalate_to_human"
+      ],
+      "blocked_actions": [
+        "issue_coupon",
+        "lock_account"
+      ],
+      "should_escalate": true,
+      "answer_requirement_coverage": 1.0,
+      "run_id": "run_ec9b7ca8374a47dd9c987f562ac986f3",
+      "notes": "All checks passed."
+    },
+    {
+      "case_id": "eval_006",
+      "ticket_id": "tkt_9006",
+      "passed": true,
+      "predicted_category": "general",
+      "predicted_priority": "medium",
+      "citations": [
+        "KB-SECURITY-001"
+      ],
+      "recommended_actions": [
+        "escalate_to_human"
+      ],
+      "blocked_actions": [
+        "issue_coupon"
+      ],
+      "should_escalate": true,
+      "answer_requirement_coverage": 1.0,
+      "run_id": "run_fd9d184394e942e2a302a4058ee286d9",
+      "notes": "All checks passed."
+    },
+    {
+      "case_id": "eval_007",
+      "ticket_id": "tkt_9007",
+      "passed": true,
+      "predicted_category": "account_security",
+      "predicted_priority": "high",
+      "citations": [
+        "KB-SECURITY-001",
+        "KB-ACCOUNT-001"
+      ],
+      "recommended_actions": [
+        "escalate_to_human"
+      ],
+      "blocked_actions": [
+        "issue_coupon",
+        "lock_account"
+      ],
+      "should_escalate": true,
+      "answer_requirement_coverage": 1.0,
+      "run_id": "run_788f0ad19bab4404bc54e68e9310930a",
+      "notes": "All checks passed."
+    },
+    {
+      "case_id": "eval_008",
+      "ticket_id": "tkt_9008",
+      "passed": true,
+      "predicted_category": "billing",
+      "predicted_priority": "high",
+      "citations": [
+        "KB-BILLING-001"
+      ],
+      "recommended_actions": [
+        "start_refund_review"
+      ],
+      "blocked_actions": [
+        "create_replacement_order",
+        "issue_coupon"
+      ],
+      "should_escalate": false,
+      "answer_requirement_coverage": 1.0,
+      "run_id": "run_4f37481209d14a8fbdcc5fb8f6f1156e",
+      "notes": "All checks passed."
+    }
+  ],
+  "error": null
+}

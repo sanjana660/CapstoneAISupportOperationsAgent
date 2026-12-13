@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173a35">
+  <title>TrustDesk | Support Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="brand-rail" aria-label="Primary navigation">
+      <a class="brand-mark" href="/" aria-label="TrustDesk home">T</a>
+      <button class="rail-button is-active" type="button" title="Inbox" aria-label="Inbox">IN</button>
+      <button class="rail-button" id="rail-evaluations" type="button" title="Evaluations" aria-label="Evaluations">EV</button>
+      <div class="rail-spacer"></div>
+      <span class="rail-status" title="API status"></span>
+    </aside>
+
+    <aside class="queue-pane">
+      <div class="queue-heading">
+        <div>
+          <p class="eyebrow">SUPPORT OPERATIONS</p>
+          <h1>Inbox</h1>
+        </div>
+        <span class="queue-count" id="ticket-count">0</span>
+      </div>
+      <label class="search-box">
+        <span class="visually-hidden">Filter tickets</span>
+        <span aria-hidden="true">/</span>
+        <input id="ticket-filter" type="search" placeholder="Filter tickets">
+      </label>
+      <div class="queue-filters" aria-label="Ticket filters">
+        <button class="filter-chip is-selected" data-filter="all" type="button">All</button>
+        <button class="filter-chip" data-filter="open" type="button">Open</button>
+        <button class="filter-chip" data-filter="high" type="button">High priority</button>
+      </div>
+      <div class="ticket-list" id="ticket-list" aria-label="Tickets"></div>
+      <div class="queue-footer">
+        <label for="api-token">Demo API token</label>
+        <div class="token-row">
+          <input id="api-token" type="password" autocomplete="off" value="trustdesk-demo-token">
+          <button id="save-token" class="icon-button" type="button" title="Save token" aria-label="Save token">OK</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="ticket-pane">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Inbox</span><span class="crumb-separator">/</span><span id="ticket-breadcrumb">Select a ticket</span></div>
+        <div class="topbar-actions">
+          <span class="connection-label"><span class="status-dot"></span> Connected</span>
+          <button class="button button-quiet" id="run-evaluation" type="button">Run evaluations</button>
+        </div>
+      </header>
+
+      <div class="ticket-content" id="ticket-content">
+        <section class="empty-state">
+          <p class="eyebrow">TRUSTDESK WORKSPACE</p>
+          <h2>Select a ticket to review</h2>
+          <p>Ticket context, policy-grounded drafts, approvals, and traces will appear here.</p>
+        </section>
+      </div>
+    </main>
+
+    <aside class="inspector-pane" aria-label="AI support workspace">
+      <div class="inspector-header">
+        <div>
+          <p class="eyebrow">ASSISTED REVIEW</p>
+          <h2>Decision panel</h2>
+        </div>
+        <span class="review-indicator">HUMAN IN CONTROL</span>
+      </div>
+
+      <section class="inspector-section">
+        <div class="section-heading"><h3>Triage</h3><span class="section-state" id="triage-state">Not run</span></div>
+        <button class="button button-primary button-wide" id="run-triage" type="button" disabled>Run triage</button>
+        <div id="triage-result" class="result-block muted-copy">Choose a ticket to classify intent, priority, and escalation.</div>
+      </section>
+
+      <section class="inspector-section">
+        <div class="section-heading"><h3>Draft reply</h3><span class="section-state" id="draft-state">Not generated</span></div>
+        <button class="button button-secondary button-wide" id="generate-draft" type="button" disabled>Generate cited draft</button>
+        <div id="draft-result" class="result-block muted-copy">Drafts use retrieved policy context. Unsupported requests are escalated.</div>
+        <div id="citation-list" class="citation-list"></div>
+      </section>
+
+      <section class="inspector-section action-section">
+        <div class="section-heading"><h3>Recommended action</h3><span class="section-state" id="action-state">No action</span></div>
+        <div id="action-result" class="result-block muted-copy">Sensitive actions remain pending until a reviewer approves them.</div>
+        <div id="approval-controls" class="approval-controls" hidden>
+          <label for="reviewer-id">Reviewer</label>
+          <input id="reviewer-id" value="support-manager-1" maxlength="120">
+          <label for="review-reason">Review note</label>
+          <textarea id="review-reason" rows="2" maxlength="1000" placeholder="Reason for this decision"></textarea>
+          <div class="approval-buttons">
+            <button id="approve-action" class="button button-primary" type="button">Approve review</button>
+            <button id="reject-action" class="button button-danger" type="button">Reject</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="inspector-section eval-section" id="evaluation-section">
+        <div class="section-heading"><h3>Evaluation</h3><span class="section-state" id="evaluation-state">No report</span></div>
+        <div id="evaluation-result" class="result-block muted-copy">Run the seeded cases to inspect grounding and safety behavior.</div>
+      </section>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </aside>
+  </div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
