@@ -4,7 +4,7 @@ Record PR links for this project here so review history stays alongside the code
 
 | PR | Title | Branch | Status | Updated | Notes |
 | --- | --- | --- | --- | --- | --- |
-| No PRs recorded yet | | | | | |
+| [#1](https://github.com/sanjana660/CapstoneAISupportOperationsAgent/pull/1) | Build TrustDesk AI support operations workflow | `feat/trustdesk-implementation` | Open | 2026-12-13 | Implementation PR targeting `main`; deterministic eval report and 15 passing tests. |
 
 Repository: https://github.com/sanjana660/CapstoneAISupportOperationsAgent
 
