@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+trustdesk.sqlite3
+trustdesk.sqlite3-shm
+trustdesk.sqlite3-wal
+dist/
+build/
+*.egg-info/
